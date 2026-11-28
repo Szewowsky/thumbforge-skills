@@ -6,7 +6,9 @@ generated from code and never drifts. This file is a thin map (command → purpo
 need exact flags.
 
 Run the initial handshake from any directory: `thumbforge --help`. Use `pnpm cli`
-only for commands marked repo/dev-only and only after the shared manifest check.
+only for commands marked repo/dev-only and only after the shared manifest check;
+their flags come from `pnpm cli <command> --help`, because the thin client answers
+`thumbforge <command> --help` for them with the repo/dev-only message and exit 1.
 
 | Command | Paid? | Needs `--out`? | Purpose | Flags |
 |---|---|---|---|---|
@@ -20,9 +22,13 @@ only for commands marked repo/dev-only and only after the shared manifest check.
 | `doctor <sessionId>` | no | no | diagnose provider attempts, durations, ref formats and failed spend | `--help` |
 | `profile:list` | no | no | list channel and series profiles | `--help` |
 | `profile:current` | no | no | show the active profile | `--help` |
+| `profile:create` / `profile:update` / `profile:delete` / `profile:reset` / `profile:switch` | no | no | repo/dev-only: channel and series tree and the active profile | `--help` |
+| `profile:assign` / `profile:unassign` | no | no | repo/dev-only: override a profile's preset, style or expression assignments | `--help` |
+| `profile:export` / `profile:import` | no | no | repo/dev-only: move a whole profile as Markdown (not `brand:import`) | `--help` |
 | `brand:import <file>` | no | no | import a profile design.md | `--help` (`--profile`, `--overwrite`) |
 | `brand:analyze` | **yes** | no | derive a brand design from 2-12 thumbnails | `--help` (`--file`, `--image`, `--profile`, `--confirm`) |
 | `list-sessions` | no | no | repo/dev-only past generation sessions (thin client: Historia w aplikacji) | `--help` |
+| `sessions:prune-stale` | no | no | repo/dev-only: mark stale pending sessions as failed (dry-run until `--confirm`) | `--help` (`--older-than-minutes`, `--confirm`) |
 | `cost-estimate` | no | no | estimate batch cost (no provider call; cost is preset-independent) | `--help` (`--count`, `--model`, `--quality`, `--provider`) |
 | `generate` | **yes** | thin: yes; dev: opt (export) | generate thumbnails (single or batch) | `--help` (`--visible-text`, `--title`, `--text-style`, `--text-color`, `--glow-color`, `--background-style`, `--expression`, `--concepts-file`, `--out-name`) |
 | `grid` | no | yes (`--out`) | session grid or Grid Runu | `--help` (`<sessionId>` / `--batch`, `--out-name`) |
@@ -36,7 +42,7 @@ only for commands marked repo/dev-only and only after the shared manifest check.
 | `reverse:import <file>` | no | no | validate a JSON analysis and save selected parts (preset / background / text / expression) | `--help` (`--save-preset [name]`, `--hidden`, `--save-background`, `--save-text`, `--save-expression [name]`) |
 | `analyze-transcript` | **yes** | no | infer slot values from a scenario | `--help` (`--text`, `--preset`) |
 | `analyze-titles` | **yes** | no | turn 1-3 title candidates into thumbnail concepts | `--help` (`--title`, `--titles-file`, `--context`) |
-| `eval` | **yes** | yes (real run) | golden-set eval | `--help` |
+| `eval` | **yes** | yes (real run) | repo/dev-only: golden-set eval | `--help` |
 | `retry` | **yes** | yes (real run) | repo/dev-only: re-run a session (obrazy do historii, do `--out` tylko kopie) | `--help` (`--session`, `--out-name`) |
 | `edit` | **yes** | yes (real run) | instruction-edit an image | `--help` (`--session`, `--image`, `--provider`, `--model`, `--quality`, `--out-name`) |
 | `config-set` | no | no | repo/dev-only: store an encrypted API key (thin client: Ustawienia) | `--help` (`--provider`, `--key`) |
@@ -45,7 +51,9 @@ only for commands marked repo/dev-only and only after the shared manifest check.
 | `move-ref <id>` | no | no | move a reference to another category | `--help` (`--category`) |
 | `delete-ref <id>` | no | no | delete a reference image from the library | `--help` |
 | `refs:rethumb` | no | no | repo/dev-only: rebuild reference `_thumb.png` previews | `--help` (`--category`) |
-| `refs:contact-sheet` | no | yes (`--out`) | labeled visual sheet for reference selection | `--help` (`--category`, `--out`) |
+| `refs:audit` | no | no | repo/dev-only: check reference magic bytes; `--heal` repairs in place and keeps paths and ids | `--help` (`--heal`) |
+| `refs:contact-sheet` | no | yes (`--out`) | repo/dev-only: labeled visual sheet for reference selection | `--help` (`--category`, `--out`) |
+| `generations:rethumb` | no | no | repo/dev-only: create missing generation thumbnails | `--help` |
 | `preset:slots` | no | no | repo/dev-only: a preset's slots (built-in or custom) | `--help` |
 | `preset:show` | no | no | a preset's 6 spec blocks; `--block` emits one raw block | `--help` (`--block`) |
 | `preset:create` | no | no | fork a built-in/custom into a custom preset | `--help` (`--from`, `--name`, `--*-style`, `--default-expression`, `--glow-color`, `--*-file`) |
