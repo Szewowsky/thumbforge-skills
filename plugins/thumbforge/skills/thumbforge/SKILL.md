@@ -153,13 +153,17 @@ Authoritative flags: `thumbforge <cmd> --help`. Map: `references/cli-reference.m
 | `list-expressions` | no | built-in + custom mina/poza bricks and preset defaults |
 | `list-refs` | no | reference images on disk (`--category`) |
 | `inventory` | no | one-shot overview: presets + styles + models + refs |
+| `spend` | no | spend breakdown by provider, model and operation |
+| `doctor <sessionId>` | no | diagnose provider attempts, durations, ref formats and failed spend |
 | `list-sessions` | no | past generation sessions (repo/dev-only, `pnpm cli`; thin client: Historia w aplikacji) |
+| `sessions:prune-stale` | no | mark stale pending sessions as failed (repo/dev-only, `pnpm cli`) |
 | `cost-estimate` | no | estimate batch cost (no provider call) |
 | `grid <sessionId>` / `grid --batch <batchId>` | no | compose a session grid or whole Grid Runu → **tf-generate** |
 | `preview <sessionId>` | no | YouTube feed mockup PNG with the user's title; avatar and name from the session Profile's channel (no Profile: the active one); `--avatar` only overrides with a photo file or link from the user, never guessed → **tf-preview** |
 | `generate` | **yes** | generate thumbnails → **tf-generate** |
 | `resume <sessionId>` | no | dokończ pobieranie sesji po timeoucie klienta (thin) |
 | `retry-image` | **yes** | ponów jeden nieudany wariant sesji (thin) |
+| `cancel <sessionId>` | no | stop further provider calls for an active generation |
 | `fetch-media <mediaPath>` | no | pobierz jeden plik mediów (thin; przy kopii `--no-overwrite`) |
 | `reverse` | **yes** | app analyzer, explicit only → **tf-reverse-auto** |
 | `reverse:contract` / `reverse:import <file>` | no | analysis contract for a conversation model + free import / selective save of its JSON → **tf-reverse** |
@@ -168,13 +172,19 @@ Authoritative flags: `thumbforge <cmd> --help`. Map: `references/cli-reference.m
 | `brand:analyze` | **yes** | derive a profile design system from thumbnails → **tf-brand** |
 | `brand:import` | no | import a reviewed design.md into a profile → **tf-brand** |
 | `profile:list` / `profile:current` | no | discover the target profile → **tf-brand** |
-| `eval` | **yes** | golden-set eval (out of core scope) |
-| `retry` | **yes** | re-run a session (out of core scope) |
+| `profile:create` / `profile:update` / `profile:delete` / `profile:reset` / `profile:switch` | no | channel and series tree and the active profile (repo/dev-only, `pnpm cli`) |
+| `profile:assign` / `profile:unassign` | no | override a profile's preset, style or expression assignments (repo/dev-only, `pnpm cli`) |
+| `profile:export` / `profile:import` | no | move a whole profile as Markdown (repo/dev-only, `pnpm cli`; not `brand:import`) |
+| `eval` | **yes** | golden-set eval (repo/dev-only, `pnpm cli`; out of core scope) |
+| `retry` | **yes** | re-run a session (repo/dev-only, `pnpm cli`; out of core scope) |
 | `edit` | **yes** | instruction-edit an image → **tf-edit** |
 | `config-set` | no | store an encrypted key (repo/dev-only, `pnpm cli`; thin client: Ustawienia) |
 | `upload-ref` | no | add a reference image → **tf-assets** |
+| `rename-ref <id>` / `move-ref <id>` / `delete-ref <id>` | no | rename, move or delete a library reference → **tf-assets** |
 | `refs:rethumb` | no | rebuild reference `_thumb.png` previews (repo/dev-only, `pnpm cli`) → **tf-assets** |
+| `refs:audit` | no | check reference magic bytes, optional in-place repair (repo/dev-only, `pnpm cli`) → **tf-assets** |
 | `refs:contact-sheet` | no | labeled visual ref sheet (repo/dev-only, `pnpm cli`) → **tf-assets** |
+| `generations:rethumb` | no | create missing generation thumbnails (repo/dev-only, `pnpm cli`) |
 | `preset:slots` | no | a preset's slots (repo/dev-only, `pnpm cli`; thin client: `preset:show`) → **tf-preset** |
 | `preset:show` | no | a preset's 6 spec blocks (`--block` for raw) → **tf-preset** |
 | `preset:create` | no | fork a preset → **tf-preset** |
@@ -187,6 +197,7 @@ Authoritative flags: `thumbforge <cmd> --help`. Map: `references/cli-reference.m
 | `expression:create` | no | author a custom expression (mina/poza) → **tf-preset** |
 | `expression:edit` | no | edit a custom expression → **tf-preset** |
 | `expression:delete` | no | soft-delete a custom expression → **tf-preset** |
+| `lesson:list` / `lesson:add` / `lesson:edit` / `lesson:delete` / `lesson:restore-seeds` | no | list and manage channel lessons |
 
 ## Routing
 
@@ -242,6 +253,6 @@ manifeście `package.json` z `name === "thumbforge"` w cwd.
 
 Cienki klient wspiera: `list-presets`, `list-refs`, `list-styles`, `list-expressions`, `inventory`, `spend`, `doctor`, `profile:list`, `profile:current`, `brand:analyze`, `brand:import`, `cost-estimate`, `edit`, `generate`, `resume`, `retry-image`, `cancel`, `fetch-media`, `reverse`, `reverse:contract`, `reverse:import`, `analyze-transcript`, `analyze-titles`, `preset:create`, `preset:show`, `preset:edit`, `style:create`, `style:edit`, `style:delete`, `expression:create`, `expression:edit`, `expression:delete`, `lesson:list`, `lesson:add`, `lesson:edit`, `lesson:delete`, `lesson:restore-seeds`, `upload-ref`, `rename-ref`, `move-ref`, `delete-ref`, `grid`, `preview`.
 Modele sprawdzaj przez `thumbforge inventory` zamiast repo/dev-only `list-models`.
-Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`
+Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`, `profile:create`, `profile:update`, `profile:delete`, `profile:reset`, `profile:switch`, `profile:assign`, `profile:unassign`, `profile:export`, `profile:import`
 są **repo/dev-only** (`pnpm cli <komenda>`) - cienki klient zwraca fail-fast
 „dostępne tylko w trybie repo (dev)".
