@@ -148,6 +148,21 @@ section `Zdecydowałem za ciebie:` listing every decision you took over.
    - `high` - 1K, myślenie high: lepsze trzymanie się promptu.
    - `xhigh` - 2K, myślenie high: ostrzejszy obraz i RAW 2K.
    - `max` - 4K, myślenie high: RAW 4K, najdroższy tier.
+   Wśród modeli Google domyślny jest `gemini-nano-banana-2.1`.
+   Drabinka `gemini-nano-banana-3` (Nano Banana 3):
+   - `low` - 1K, myślenie minimal.
+   - `medium` - 1K, myślenie medium: domyślna jakość modelu.
+   - `high` - 1K, myślenie high.
+   - `xhigh` - 2K, myślenie high.
+   Drabinka `gemini-3-pro-image` (Nano Banana Pro):
+   - `1k-2k` - 2K: domyślna jakość modelu.
+   - `4k` - 4K.
+   **Kiedy który:** bez prośby usera zostań przy modelu z Ustawień. Nano Banana 3
+   bierz na prośbę usera albo do porównania z modelem domyślnym; `high` i `xhigh`
+   kosztują wyraźnie więcej przez myślenie (thinking). Nano Banana Pro tylko na
+   wyraźną prośbę: najdroższy z tych trzech przy domyślnej jakości, a `4k` daje 4K.
+   Kwotę do zgody podaje plan (dry-run każdego konceptu, w MCP plan `tf_generate`), nie skill; `cost-estimate` (MCP: `tf_cost_estimate`) służy tylko do porównania modeli przed dry-runem.
+   „Nano Banana 3 Pro” nie istnieje; najbliższy jest Nano Banana Pro (`gemini-3-pro-image`).
    Jeśli użytkownik nie podał już modelu i jakości, zapytaj o jakość zgodną z
    katalogiem wybranego modelu. Gdy katalog je zwraca, modele
    `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2.6-sunburst`
@@ -176,6 +191,8 @@ section `Zdecydowałem za ciebie:` listing every decision you took over.
    carrier's *prompt* is fully replaced by `--custom-prompt`, but the carrier still drives slot
    auto-bind and ref ordering — so pick an archetype matching the concept's subject count (e.g.
    `hero-chest-up` for one person, `collab-duo` for two); refs come from `--refs`.
+   Bez jawnych zdjęć (`--refs`, referencje w `--set-slot`) generacja z `--custom-prompt` może dołączyć Twarz profilu, gdy preset nośnika ma miejsce na twarz: plan pokazuje ją linią `twarz profilu:` i liczy jej koszt.
+   Kwotę do zgody bierz z planu dry-runu.
    **Slug odcinka:** przed dry-runem zaproponuj 2-4 słowa z roboczego tytułu odcinka
    (ASCII, małe litery, myślniki, max 30 znaków, np. `codex-sdk`) i pokaż slug
    w podsumowaniu dry-runu przed płatnym wywołaniem, żeby user mógł go zmienić
@@ -183,7 +200,7 @@ section `Zdecydowałem za ciebie:` listing every decision you took over.
    dostaje `--out "$HOME/Downloads/<slug>" --out-name <slug>`, a
    kolejne rundy odcinka używają tego samego sluga i katalogu (numeracja idzie
    dalej, bez podkatalogów rund).
-   `--model` podaj tylko przy modelu innym niż ten z Ustawień:
+   W dry-runie `--model` podaj tylko przy modelu innym niż ten z Ustawień:
    ```bash
    thumbforge generate --preset hero-chest-up --topic "<topic>" \
      --custom-prompt "<freeform prompt>" \
@@ -191,16 +208,21 @@ section `Zdecydowałem za ciebie:` listing every decision you took over.
      [--profile <id>] [--model <model>] --quality <q> \
      --out "$HOME/Downloads/<slug>" --out-name <slug>
    ```
-   Show the resolved plan and cost estimate, then wait for explicit consent.
+   Show the resolved plan with the plan's cost, model and quality (kwota do zgody pochodzi z planu dry-runu, nie z `cost-estimate`), then wait for explicit consent.
+   Kod nie porównuje kwoty z zaakceptowaną, a bez `--provider` i `--model` cienki klient bierze model z Ustawień w chwili startu: startuj zaraz po zgodzie, po zmianie Ustawień albo argumentów zrób nowy dry-run i poproś o zgodę od nowa.
 6. **Paid run only after consent.**
    ```bash
    THUMBFORGE_ALLOW_PAID_CALLS=1 thumbforge generate --preset hero-chest-up --topic "<topic>" \
      --custom-prompt "<freeform prompt>" \
      --refs <face,icon,...> \
-     [--profile <id>] [--model <model>] --quality <q> \
+     [--profile <id>] --provider <dostawca z planu> --model <model z planu> --quality <jakość z planu> \
      --out "$HOME/Downloads/<slug>" --out-name <slug> \
+     --confirm-profile-face <wartość z podpowiedzi dry-runu> \
      --confirm
    ```
+   `--confirm-profile-face` przypina wynik Twarzy profilu pokazany w dry-runie
+   (id twarzy albo `none`); szczegóły w `../thumbforge/references/paid-call-protocol.md`.
+   `--provider`, `--model` i `--quality` bierz z linii planu dry-runu, także gdy model pochodzi z Ustawień.
    Kopie lądują jako `<slug>-<n>.png`, a CLI wypisuje przy każdym obrazie linię
    `<plik> -> koncept <k>, <preset>, wariant <w>, sesja <id>`.
 7. **Grid for 2+ images (free).** Grid rundy to `<slug>-grid-<n>.png` obok kopii.
@@ -271,6 +293,3 @@ manifeście `package.json` z `name === "thumbforge"` w cwd.
 
 Które komendy ma cienki klient, a które są repo/dev-only, mówi [sekcja routera](../thumbforge/SKILL.md#cienki-klient-tester-i-tryb-dev).
 Modele sprawdzaj przez `thumbforge inventory` zamiast repo/dev-only `list-models`.
-Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`
-są **repo/dev-only** (`pnpm cli <komenda>`) - cienki klient zwraca fail-fast
-„dostępne tylko w trybie repo (dev)".

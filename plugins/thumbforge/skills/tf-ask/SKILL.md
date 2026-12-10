@@ -25,7 +25,7 @@ służą orientacji.
 
 Uruchom `thumbforge --help` (bezpłatne). Jeśli zawiedzie: „Uruchom aplikację Thumbforge; CLI instaluje się samo, a w razie potrzeby użyj tray -> Zainstaluj CLI.”
 Następnie zastosuj wspólny [kontrakt Bootstrap thin-first](../thumbforge/SKILL.md#step-0--bootstrap-thin-first).
-Stan konta (licencja, presety, style, modele, referencje) czytasz przez `thumbforge inventory`. Które komendy ma
+Stan konta (licencja, presety, style, ekspresje, modele, referencje) czytasz przez `thumbforge inventory`. Które komendy ma
 cienki klient, a które są repo/dev-only, mówi [sekcja routera](../thumbforge/SKILL.md#cienki-klient-tester-i-tryb-dev).
 Bez działającej aplikacji odpowiadasz z plików skilli i dodajesz komunikat o uruchomieniu aplikacji.
 
