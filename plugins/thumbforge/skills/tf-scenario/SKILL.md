@@ -96,7 +96,8 @@ Use `thumbforge cost-estimate --model <model> --refs <liczba-referencji-konceptu
 the cost column for each concept; `--refs` is the number of references per call,
 not paths, and their cost is part of the estimate. `cost-estimate` nie
 czyta Ustawień, więc podaj `--model` modelu, którego użyje Run (model z Ustawień
-pokazuje darmowy dry-run). Respect the channel's
+pokazuje darmowy dry-run). `cost-estimate` liczy tylko podane `--refs` i nie wie o Twarzy profilu: czy koncept bez jawnych referencji dostanie twarz, mówi dopiero linia `twarz profilu:` dry-runu (jeden z pięciu stanów, tylko `dołączona` dodaje zdjęcie i jego koszt), więc kolumna jest tylko orientacyjna.
+Kwotę do zgody i wynik twarzy bierz z planu (dry-runu) każdego konceptu, nie z `cost-estimate`. Respect the channel's
 own wording/voice — ask if unsure; don't impose a house style.
 
 ### 4. Generate concepts (PAID — separate stage, per-call consent)
@@ -126,6 +127,21 @@ w katalogu. Drabinka `gemini-nano-banana-2.1`:
 - `high` - 1K, myślenie high: lepsze trzymanie się promptu.
 - `xhigh` - 2K, myślenie high: ostrzejszy obraz i RAW 2K.
 - `max` - 4K, myślenie high: RAW 4K, najdroższy tier.
+Wśród modeli Google domyślny jest `gemini-nano-banana-2.1`.
+Drabinka `gemini-nano-banana-3` (Nano Banana 3):
+- `low` - 1K, myślenie minimal.
+- `medium` - 1K, myślenie medium: domyślna jakość modelu.
+- `high` - 1K, myślenie high.
+- `xhigh` - 2K, myślenie high.
+Drabinka `gemini-3-pro-image` (Nano Banana Pro):
+- `1k-2k` - 2K: domyślna jakość modelu.
+- `4k` - 4K.
+**Kiedy który:** bez prośby usera zostań przy modelu z Ustawień. Nano Banana 3
+bierz na prośbę usera albo do porównania z modelem domyślnym; `high` i `xhigh`
+kosztują wyraźnie więcej przez myślenie (thinking). Nano Banana Pro tylko na
+wyraźną prośbę: najdroższy z tych trzech przy domyślnej jakości, a `4k` daje 4K.
+Kwotę do zgody podaje plan (dry-run każdego konceptu, w MCP plan `tf_generate`), nie skill; `cost-estimate` (MCP: `tf_cost_estimate`) służy tylko do porównania modeli przed dry-runem.
+„Nano Banana 3 Pro” nie istnieje; najbliższy jest Nano Banana Pro (`gemini-3-pro-image`).
 
 **Slug odcinka:** przed dry-runem zaproponuj 2-4 słowa z roboczego tytułu odcinka
 (ASCII, małe litery, myślniki, max 30 znaków, np. `codex-sdk`) i pokaż slug
@@ -145,20 +161,28 @@ per `../thumbforge/references/discovery-contract.md`, then:
 ```bash
 THUMBFORGE_ALLOW_PAID_CALLS=1 thumbforge generate \
   --topic "<shared topic>" --concepts-file /abs/path/concepts.json \
-  [--model <model>] --quality <q> \
+  --provider <dostawca z planu> --model <model z planu> --quality <jakość z planu> \
   --out "$HOME/Downloads/<slug>" --out-name <slug> \
+  --confirm-profile-face <wartość z podpowiedzi dry-runu> \
   --confirm
 ```
 
+`--confirm-profile-face` przypina wynik Twarzy profilu z dry-runu: przy pliku konceptów
+lista po przecinku, po jednej wartości (id twarzy albo `none`) na koncept; szczegóły
+w `../thumbforge/references/paid-call-protocol.md`.
+
 The thin client requires the absolute `--out <absDir>` export directory; only
-verified repo/dev mode may omit it and use separate dev storage. `--model` podaj
-tylko przy modelu innym niż ten z Ustawień. Kopie lądują jako `<slug>-<n>.png`
+verified repo/dev mode may omit it and use separate dev storage. Do płatnego
+wywołania zawsze dodaj `--provider`, `--model` i `--quality` z linii planu dry-runu,
+także gdy model pochodzi z Ustawień: bez nich cienki klient bierze model z Ustawień
+w chwili startu. Kopie lądują jako `<slug>-<n>.png`
 w kolejności konceptów, a CLI wypisuje przy każdym obrazie linię
 `<plik> -> koncept <k>, <preset>, wariant <w>, sesja <id>`: pokaż ją jako tabelę.
 
 `provider`/`model`/`quality`/`topic` are global (shared by the batch); per-concept
 `preset`/`visibleText`/`textStyle`/`glowColor`/`refs` live in the JSON. Dry-run first
-(no `--confirm`), show the plan + `cost-estimate`, wait for the user's yes *this turn*.
+(no `--confirm`), show the plan with its cost, model, quality and the `twarz profilu:` line of each concept, wait for the user's yes *this turn*.
+Kod nie porównuje kwoty z zaakceptowaną: CLI czyta plik konceptów od nowa przy starcie, więc inne `quantity` albo zmiana Ustawień po dry-runie może dać inną kwotę bez odmowy. Startuj zaraz po zgodzie; po zmianie pliku konceptów albo Ustawień zrób nowy dry-run i poproś o zgodę od nowa.
 For a single concept, a plain `--preset` call is fine.
 
 ### 5. Preview grid (ALWAYS, for 2+ images)
@@ -243,6 +267,3 @@ manifeście `package.json` z `name === "thumbforge"` w cwd.
 
 Które komendy ma cienki klient, a które są repo/dev-only, mówi [sekcja routera](../thumbforge/SKILL.md#cienki-klient-tester-i-tryb-dev).
 Modele sprawdzaj przez `thumbforge inventory` zamiast repo/dev-only `list-models`.
-Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`
-są **repo/dev-only** (`pnpm cli <komenda>`) - cienki klient zwraca fail-fast
-„dostępne tylko w trybie repo (dev)".

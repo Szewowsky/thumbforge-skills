@@ -19,12 +19,13 @@ NOT "run every `list-*` on every turn".
 |---|---|---|
 | an archetype / preset | `thumbforge list-presets` | the user named `--preset <id>` |
 | a text / background / recipe style | `thumbforge list-styles [--type text\|background\|recipe]` | the user named the style |
+| an expression (mina/poza) | `thumbforge list-expressions` | the user named `--expression <id>` |
 | which refs fill the slots | `thumbforge list-refs [--category <c>]`, then visually inspect candidates when the choice is ambiguous | the user gave explicit ref paths |
 | a model | `thumbforge inventory` | zostajesz przy modelu z Ustawień aplikacji (pokazuje go dry-run) |
 
-**Shortcut:** `thumbforge inventory` (free) prints all four dimensions at once
-(presets + styles + models + refs, built-in AND custom) — one call instead of
-four. Prefer it when you're about to propose and want the whole account picture
+**Shortcut:** `thumbforge inventory` (free) prints all five dimensions at once
+(presets + styles + expressions + models + refs, built-in AND custom) - one call instead of
+five. Prefer it when you're about to propose and want the whole account picture
 (e.g. tf-scenario's 4 diverse concepts). Use the individual `list-*` when you only
 need one dimension.
 
@@ -63,6 +64,7 @@ falls back to a generic prompt, so the gate has to hold here, in the skill).
 - `list-presets` → `kind  id  name [ (fork: base) ]`. Build your candidate set from
   the live ids; fold customs in via their base.
 - `list-styles` → groups `TEXT` / `BACKGROUND` / `RECIPE`, each `kind  id  name — desc`.
+- `list-expressions` → `kind  id  label`, then `mina` or `mina + poza`, then preset ids where the brick is the default.
 - `list-refs` → `category · count`, then `id  /references/<cat>/<id>.png · name`.
   Pass the printed **path** to `--refs`, never the bare id. Roles, not people:
   `character-primary` = the host (this account's primary on-camera person),

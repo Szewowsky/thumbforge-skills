@@ -55,7 +55,7 @@ overridden. The discipline that keeps this safe:
    from the running app. Never inspect or source secret/config files. In verified
    repo/dev mode, the direct CLI owns its separate dev configuration.
 2. **Dry-run first.** Run the command WITHOUT `--confirm`, show the user the plan +
-   estimated cost (`cost-estimate` for generate) + proponowany Slug odcinka, and wait.
+   cost (for generate the amount from the dry-run plan, not `cost-estimate`) + proponowany Slug odcinka, and wait.
 3. **Consent is per-call, not per-session.** Only after the user says yes in this
    turn, run the paid command. Never re-issue a `--confirm` command without fresh
    consent — not on retry, not after an error, not after Ctrl-C.
@@ -75,8 +75,9 @@ exist — discover them. Two rules, full detail in `references/discovery-contrac
 1. **Discover before you choose.** Before picking a resource on the user's behalf,
    list that dimension first: archetype → `thumbforge list-presets`; text/background/
    recipe style → `thumbforge list-styles`; expression → `thumbforge list-expressions`;
-   refs → `thumbforge list-refs`; model →
-   `thumbforge inventory` for all four at once. Every id
+   refs → `thumbforge list-refs`; model → `thumbforge inventory`.
+   `thumbforge inventory` prints all five at once (presets, styles, expressions,
+   models, refs). Every id
    you pass must have appeared in a list this session (built-in **and** the
    account's custom). Skip a dimension only when the user named it explicitly. The
    static catalogs are reasoning, not the id source.
@@ -108,6 +109,21 @@ w katalogu. Drabinka `gemini-nano-banana-2.1`:
 - `high` - 1K, myślenie high: lepsze trzymanie się promptu.
 - `xhigh` - 2K, myślenie high: ostrzejszy obraz i RAW 2K.
 - `max` - 4K, myślenie high: RAW 4K, najdroższy tier.
+Wśród modeli Google domyślny jest `gemini-nano-banana-2.1`.
+Drabinka `gemini-nano-banana-3` (Nano Banana 3):
+- `low` - 1K, myślenie minimal.
+- `medium` - 1K, myślenie medium: domyślna jakość modelu.
+- `high` - 1K, myślenie high.
+- `xhigh` - 2K, myślenie high.
+Drabinka `gemini-3-pro-image` (Nano Banana Pro):
+- `1k-2k` - 2K: domyślna jakość modelu.
+- `4k` - 4K.
+**Kiedy który:** bez prośby usera zostań przy modelu z Ustawień. Nano Banana 3
+bierz na prośbę usera albo do porównania z modelem domyślnym; `high` i `xhigh`
+kosztują wyraźnie więcej przez myślenie (thinking). Nano Banana Pro tylko na
+wyraźną prośbę: najdroższy z tych trzech przy domyślnej jakości, a `4k` daje 4K.
+Kwotę do zgody podaje plan (dry-run każdego konceptu, w MCP plan `tf_generate`), nie skill; `cost-estimate` (MCP: `tf_cost_estimate`) służy tylko do porównania modeli przed dry-runem.
+„Nano Banana 3 Pro” nie istnieje; najbliższy jest Nano Banana Pro (`gemini-3-pro-image`).
 
 ## Slug odcinka i nazwy plików
 
@@ -152,7 +168,7 @@ Authoritative flags: `thumbforge <cmd> --help`. Map: `references/cli-reference.m
 | `list-styles` | no | text / background / recipe styles (built-in + custom) |
 | `list-expressions` | no | built-in + custom mina/poza bricks and preset defaults |
 | `list-refs` | no | reference images on disk (`--category`) |
-| `inventory` | no | one-shot overview: presets + styles + models + refs |
+| `inventory` | no | one-shot overview: presets + styles + expressions + models + refs |
 | `spend` | no | spend breakdown by provider, model and operation |
 | `doctor <sessionId>` | no | diagnose provider attempts, durations, ref formats and failed spend |
 | `list-sessions` | no | past generation sessions (repo/dev-only, `pnpm cli`; thin client: Historia w aplikacji) |
@@ -165,6 +181,7 @@ Authoritative flags: `thumbforge <cmd> --help`. Map: `references/cli-reference.m
 | `retry-image` | **yes** | ponów jeden nieudany wariant sesji (thin) |
 | `cancel <sessionId>` | no | stop further provider calls for an active generation |
 | `fetch-media <mediaPath>` | no | pobierz jeden plik mediów (thin; przy kopii `--no-overwrite`) |
+| `mcp` | no | lokalny serwer MCP po stdio dla aplikacji agenta (thin; `--read-only` = tylko odczyt); `mcp install --print claude\|codex\|gemini` drukuje komendę podłączenia, nic nie zapisuje |
 | `reverse` | **yes** | app analyzer, explicit only → **tf-reverse-auto** |
 | `reverse:contract` / `reverse:import <file>` | no | analysis contract for a conversation model + free import / selective save of its JSON → **tf-reverse** |
 | `analyze-transcript` | **yes** | infer slots from a scenario → **tf-scenario** |
@@ -236,6 +253,8 @@ app's Settings; only verified repo/dev mode uses separate dev configuration.
 
 Load on demand:
 
+- `references/remote-mcp.md` - connect Grok Bot over HTTP, print Serve setup, choose access and revoke it.
+
 - `references/cli-reference.md` — command → purpose → "flags via `--help`".
 - `references/discovery-contract.md` — discover-before-propose + batch-first + concepts-file format.
 - `references/paid-call-protocol.md` — env + triple lock + dry-run→confirm examples.
@@ -251,7 +270,7 @@ Komendy w tym skillu wołają domyślnie **`thumbforge`** — cienki klient HTTP
 `pnpm cli <komenda>` wolno użyć tylko w dev-mode wykrytym wspólnym kontraktem po
 manifeście `package.json` z `name === "thumbforge"` w cwd.
 
-Cienki klient wspiera: `list-presets`, `list-refs`, `list-styles`, `list-expressions`, `inventory`, `spend`, `doctor`, `profile:list`, `profile:current`, `brand:analyze`, `brand:import`, `cost-estimate`, `edit`, `generate`, `resume`, `retry-image`, `cancel`, `fetch-media`, `reverse`, `reverse:contract`, `reverse:import`, `analyze-transcript`, `analyze-titles`, `preset:create`, `preset:show`, `preset:edit`, `style:create`, `style:edit`, `style:delete`, `expression:create`, `expression:edit`, `expression:delete`, `lesson:list`, `lesson:add`, `lesson:edit`, `lesson:delete`, `lesson:restore-seeds`, `upload-ref`, `rename-ref`, `move-ref`, `delete-ref`, `grid`, `preview`.
+Cienki klient wspiera: `list-presets`, `list-refs`, `list-styles`, `list-expressions`, `inventory`, `spend`, `doctor`, `profile:list`, `profile:current`, `brand:analyze`, `brand:import`, `cost-estimate`, `edit`, `generate`, `resume`, `retry-image`, `cancel`, `fetch-media`, `reverse`, `reverse:contract`, `reverse:import`, `analyze-transcript`, `analyze-titles`, `preset:create`, `preset:show`, `preset:edit`, `style:create`, `style:edit`, `style:delete`, `expression:create`, `expression:edit`, `expression:delete`, `lesson:list`, `lesson:add`, `lesson:edit`, `lesson:delete`, `lesson:restore-seeds`, `upload-ref`, `rename-ref`, `move-ref`, `delete-ref`, `grid`, `preview`, `mcp`.
 Modele sprawdzaj przez `thumbforge inventory` zamiast repo/dev-only `list-models`.
 Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`, `profile:create`, `profile:update`, `profile:delete`, `profile:reset`, `profile:switch`, `profile:assign`, `profile:unassign`, `profile:export`, `profile:import`
 są **repo/dev-only** (`pnpm cli <komenda>`) - cienki klient zwraca fail-fast

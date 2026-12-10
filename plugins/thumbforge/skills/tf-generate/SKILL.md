@@ -59,6 +59,37 @@ provider key; do not inspect or source secret/config files. Full rules:
    picking. In repo/dev only, you may also run
    `pnpm cli refs:contact-sheet --category <category> --out <dir>`. Do not choose a
    face/icon/screen solely because the id or display name sounds right.
+   **Twarz profilu:** generacja bez żadnej referencji i bez rezygnacji przy
+   presecie z miejscem na twarz (slot `face_ref` albo w prompcie presetu
+   dosłowny fragment `FACE_LOCK` lub `FACE_LOCK_DUO`; sam nagłówek
+   `[FACE LOCK]` nie wystarcza) może dostać Twarz profilu,
+   czyli najstarszą referencję `character-primary` profilu generacji, tak samo
+   w dev CLI (repo/dev), w cienkim kliencie (`thumbforge generate`)
+   i w narzędziu MCP `tf_generate`; bez takiej referencji w profilu generacji
+   twarzy nie ma. Decydują referencje, z którymi koncept
+   naprawdę idzie. W obu CLI to `--refs` i referencje w `--set-slot`, a przy
+   pliku konceptów wpis konceptu: pusta lista `refs` we wpisie przesłania
+   globalne `--refs`, a dev CLI przy `--concepts-file` pomija globalne
+   `--set-slot`. W `tf_generate` decyduje pole `refs` (pusta lista to brak
+   referencji) i referencje w `setSlot`. Źródłem prawdy jest dry-run: przed
+   zgodą sprawdź linię `twarz profilu:` każdego konceptu (w MCP pole
+   `profileFace` planu).
+   Rezygnacja: w obu CLI flaga `--no-profile-face`. W `tf_generate` pole
+   `profileFace: false`. Rezygnacja wygrywa także z jawnymi referencjami (stan
+   `wyłączona`); bez niej koncept z referencjami ma stan `jawne referencje`
+   i twarz profilu nie dochodzi. Rezygnacja wyłącza tylko automatyczne
+   dołączenie twarzy: pozostałe kontrole planu (odmowy z kroku 4) działają dalej,
+   więc nie wraca plan sprzed Twarzy profilu.
+   Dry-run obu CLI drukuje na koncept linię `twarz profilu:`, przy dołączonej
+   twarzy z id i nazwą: `twarz profilu: dołączona (<id> "<nazwa>")`. Plan
+   `tf_generate` mówi to samo w polu `profileFace` (stan, przy dołączonej id,
+   nazwa i ścieżka). Pozostałe stany: `brak twarzy w profilu`, `wyłączona`,
+   `jawne referencje`, `preset bez miejsca na twarz`; brak twarzy nie jest
+   błędem. Cienki klient i `tf_generate` biorą twarz z biblioteki aktywnego
+   profilu aplikacji: gdy koncept bierze twarz, a profil generacji nie jest
+   aktywny w aplikacji, stan `brak twarzy w profilu` ma dopisek; wtedy podaj
+   twarz jawnie albo przełącz profil w aplikacji.
+   Dołączona twarz liczy się w koszcie jak 1 referencja (krok 3).
    Jeśli temat, headline albo prompt wymienia markę lub logo, `list-refs
    --category icon` jest obowiązkowe. Gdy pasujący ref istnieje, podepnij go do
    slotu icon/ref; gdy nie istnieje, powiedz to userowi przed opisaniem marki
@@ -108,6 +139,21 @@ provider key; do not inspect or source secret/config files. Full rules:
    - `high` - 1K, myślenie high: lepsze trzymanie się promptu.
    - `xhigh` - 2K, myślenie high: ostrzejszy obraz i RAW 2K.
    - `max` - 4K, myślenie high: RAW 4K, najdroższy tier.
+   Wśród modeli Google domyślny jest `gemini-nano-banana-2.1`.
+   Drabinka `gemini-nano-banana-3` (Nano Banana 3):
+   - `low` - 1K, myślenie minimal.
+   - `medium` - 1K, myślenie medium: domyślna jakość modelu.
+   - `high` - 1K, myślenie high.
+   - `xhigh` - 2K, myślenie high.
+   Drabinka `gemini-3-pro-image` (Nano Banana Pro):
+   - `1k-2k` - 2K: domyślna jakość modelu.
+   - `4k` - 4K.
+   **Kiedy który:** bez prośby usera zostań przy modelu z Ustawień. Nano Banana 3
+   bierz na prośbę usera albo do porównania z modelem domyślnym; `high` i `xhigh`
+   kosztują wyraźnie więcej przez myślenie (thinking). Nano Banana Pro tylko na
+   wyraźną prośbę: najdroższy z tych trzech przy domyślnej jakości, a `4k` daje 4K.
+   Kwotę do zgody podaje plan (dry-run każdego konceptu, w MCP plan `tf_generate`), nie skill; `cost-estimate` (MCP: `tf_cost_estimate`) służy tylko do porównania modeli przed dry-runem.
+   „Nano Banana 3 Pro” nie istnieje; najbliższy jest Nano Banana Pro (`gemini-3-pro-image`).
    When the catalog lists them, `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`,
    `gpt-image-2.6-sunburst`, and `gpt-image-2.6-flare` are explicit choices
    with `low`, `medium`, `high`, `xhigh`, `max`, and `auto`. An older app may
@@ -135,9 +181,12 @@ provider key; do not inspect or source secret/config files. Full rules:
    wyższy/główny?”. Dopiero po odpowiedzi przypisz osoby pozycyjnie przez
    powtarzalne `--set-slot`; nie polegaj na kategorii primary/secondary:
    ```bash
+   --refs /references/<kategoria>/<osoba-lewa>.png,/references/<kategoria>/<osoba-prawa>.png \
    --set-slot face_ref=/references/<kategoria>/<osoba-lewa>.png \
    --set-slot guest_face_ref=/references/<kategoria>/<osoba-prawa>.png
    ```
+   Oba zdjęcia podaj też w `--refs`: referencja w slocie, której nie ma
+   w referencjach konceptu, daje odmowę przed zgodą.
    `face_ref` jest pierwszym refem i stoi po LEWEJ, `guest_face_ref` jest drugim
    i stoi po PRAWEJ. Preferencję wzrostu/głównej osoby zapisz jako krótkie,
    jawne ograniczenie kompozycji w `--topic` (np. „LEFT person visibly taller
@@ -162,6 +211,12 @@ provider key; do not inspect or source secret/config files. Full rules:
    `cost-estimate` nie czyta Ustawień (bez `--model` liczy domyślny model
    dostawcy): podaj `--model` modelu, którego użyje Run; model z Ustawień
    pokazuje darmowy dry-run (krok 4).
+   Generacja bez referencji z dołączoną Twarzą profilu ma 1 referencję: w CLI
+   szacuj ją z `--refs 1`, a bez twarzy z `--refs 0`; pewność daje linia
+   `twarz profilu:` w dry-runie. W MCP szacuj wywołanie `tf_generate` bez `refs`
+   w `tf_cost_estimate` z `refCount: 1` tylko wtedy, gdy plan dołączy Twarz
+   profilu, a bez twarzy z `refCount: 0`; pewność daje plan `tf_generate`
+   (pole `profileFace`).
 4. **Dry-run (free).** Run `generate` WITHOUT `--confirm` to surface the resolved
    prompt + plan.
    **Slug odcinka:** przed dry-runem zaproponuj 2-4 słowa z roboczego tytułu odcinka
@@ -182,8 +237,54 @@ provider key; do not inspect or source secret/config files. Full rules:
    ```
    **Wierność dry-runu:** resolved prompt i wycena pochodzą z procesu aplikacji.
    Paid run zachowuje argumenty ostatniego planu bajt w bajt i dodaje tylko
-   inline env oraz `--confirm`; zmiana profilu, refów lub override wymaga nowego
+   inline env, `--confirm`, `--confirm-profile-face` z podpowiedzi dry-runu
+   (akapit „Przypięcie twarzy”) oraz model z planu; zmiana profilu, refów lub override wymaga nowego
    dry-runu i zgody.
+   **Model z planu:** do wywołania z `--confirm` zawsze dodaj `--provider`, `--model` i `--quality` z linii planu dry-runu, którą widział user (cienki klient: `model: <dostawca>/<model> (<jakość>, ...)`, dev CLI: `plan: <dostawca>/<model> @ <jakość>`), także gdy dry-run wziął je z Ustawień.
+   Bez `--provider` i `--model` cienki klient bierze przy `--confirm` model z Ustawień w chwili startu (dev CLI: model domyślny), więc zmiana Ustawień po zgodzie może dać inny model i inną kwotę.
+   Bez `--quality` cienki klient kończy kodem 2 z listą poziomów i ich kosztów, a dev CLI w terminalu otwiera menu jakości (poza terminalem też kończy kodem 2): to wybór jakości, nie modelu.
+   **Kwota bez gwarancji:** kod nie porównuje kwoty z zaakceptowaną: ani przypięcie twarzy, ani te same argumenty, ani `--confirm` nie utrzymują kwoty.
+   CLI czyta plik `--concepts-file` od nowa przy starcie (zmiana `quantity` może dać inną liczbę obrazów i inną kwotę).
+   Model bez flag cienki klient bierze z Ustawień aplikacji w chwili startu (gdy Ustawienia nie podają modelu: domyślny model presetu albo katalogu), a dev CLI bierze domyślny model z katalogu.
+   Rób dry-run tuż przed prośbą o zgodę i startuj zaraz po niej; gdy po dry-runie zmienił się plik konceptów, Ustawienia albo argumenty, zrób nowy dry-run i poproś o zgodę od nowa.
+   **Przypięcie twarzy (zawsze):** dry-run obu CLI kończy się podpowiedzią
+   `przy --confirm dodaj --confirm-profile-face <wartość>, żeby start poszedł tylko z wynikiem twarzy z tego planu`.
+   Do płatnego wywołania z `--confirm` zawsze dodaj `--confirm-profile-face` z wartością z tej podpowiedzi, dla każdego stanu:
+   id twarzy przy `dołączona`, `none` przy `brak twarzy w profilu`, `wyłączona`,
+   `jawne referencje` i `preset bez miejsca na twarz`, a przy wielu konceptach
+   listę po przecinku w kolejności konceptów (np. `<id>,none`). Start idzie tylko
+   wtedy, gdy wynik twarzy każdego konceptu w chwili startu równa się
+   przypiętemu; zmiana między stanami bez twarzy (np. `brak twarzy w profilu` na
+   `wyłączona`) zostawia wynik `none` i przechodzi. Inny wynik albo lista innej
+   długości niż liczba konceptów to odmowa przed płatnym krokiem (nic nie
+   wysłano) z nowym planem: linie `twarz profilu:`, koszt planu i nowa wartość
+   flagi. Pokaż userowi ten plan (twarz i kwotę) i dopiero po jego nowej zgodzie
+   ponów z nową wartością. Bez tej flagi `--confirm` wybiera twarz od nowa
+   w chwili startu, a linia `twarz profilu:`, którą oba CLI drukują przed
+   płatnym startem, tylko informuje i niczego nie zatrzymuje.
+   **Odmowy przed zgodą (nic nie wysłano):** referencja w slocie `--set-slot`,
+   której nie ma w referencjach konceptu, daje odmowę „Slot "<slot>" wskazuje
+   referencję "<wartość>", której nie ma w referencjach konceptu”: dodaj ją
+   także do `--refs` albo usuń przypisanie slotu. Więcej referencji, niż
+   przyjmuje model, daje odmowę („Model "<model>" obsługuje maksymalnie N
+   referencji”): usuń nadmiar z `--refs`. W cienkim kliencie limit liczy listę
+   po lokalnej regule presetu: zdjęcie wycięte tą regułą nie liczy się do limitu
+   i nie daje odmowy limitu (przy własnym prompcie konceptu reguła nie działa,
+   więc liczą się wszystkie podane referencje). Gdy plan aplikacji pominąłby
+   referencję z listy żądania albo wysłał ich mniej, odmowa przychodzi przed
+   zgodą; gdy pominąłby samą Twarz profilu, odmowa każe ją wyłączyć flagą
+   `--no-profile-face`. Nie każde wycięte zdjęcie daje odmowę: w cienkim
+   kliencie lokalna reguła presetu (np. ikona w `screen-show` przy zerowej
+   liczbie ikon) usuwa zdjęcie przed porównaniem z planem, chyba że koncept
+   ma własny prompt (`--custom-prompt` albo `customPrompt` we wpisie pliku
+   konceptów): wtedy reguła niczego nie wycina. Skutek wycięcia zależy od
+   presetu i przypięć do slotów: odmowa slotu z początku tego akapitu
+   (zdjęcie przypisane w `--set-slot` albo `slotValues`), odmowa, gdy bez
+   `--no-profile-face` w koncepcie nie zostaje żadna podana referencja, albo
+   plan bez tego zdjęcia. Źródłem
+   prawdy jest linia `refs:` dry-runu: przed zgodą porównaj ją z tym, co
+   podałeś. W cienkim kliencie `--variants` (albo `quantity` w pliku konceptów)
+   powyżej 4 na koncept daje odmowę przed planem; dev CLI przycina tę liczbę do 4.
    The dry-run also prints a **pre-flight checklist** (key / secret / `--out`) -
    resolve those `⚠` before asking for consent.
    **Strażnik napisu:** dry-run ocenia napis i drukuje ostrzeżenia zaczynające się
@@ -191,15 +292,16 @@ provider key; do not inspect or source secret/config files. Full rules:
    jako `⚠ Napis ...` w sekcji `checklist:`. Powtórzenie tytułu sprawdza tylko
    z `--title`. Pokaż te ostrzeżenia userowi przed prośbą o zgodę; to podpowiedź,
    nie blokada: user poprawia napis albo zostawia go bez zmian.
-   Show the user the plan + the cost estimate, then **wait for explicit consent**.
+   Show the user the plan with the plan's cost, model and quality (kwota do zgody pochodzi z planu dry-runu, nie z `cost-estimate`), then **wait for explicit consent**.
 5. **Paid run (only after consent).** The secret auto-loads — just run:
    ```bash
    THUMBFORGE_ALLOW_PAID_CALLS=1 thumbforge generate \
     --preset <id> --topic "<topic>" \
     [--profile <id>] [--visible-text "<headline>"] [--title "<tytuł użytkownika>"] \
     [--refs <p1,p2>] [--variants N] \
-     --quality <q> \
+     --provider <dostawca z planu> --model <model z planu> --quality <jakość z planu> \
      --out "$HOME/Downloads/<slug>" --out-name <slug> \
+     --confirm-profile-face <wartość z podpowiedzi dry-runu> \
      --confirm
    ```
    `--out` is an **export policy, not a lock** (ADR 0005): default it to an
@@ -210,6 +312,36 @@ provider key; do not inspect or source secret/config files. Full rules:
    `<slug>-1.png`, `<slug>-2.png`; następna runda numeruje od największego numeru
    w katalogu + 1 i niczego nie nadpisuje. Przy każdym obrazie CLI wypisuje linię
    `<plik> -> koncept <k>, <preset>, wariant <w>, sesja <id>`.
+   **MCP (`tf_generate`), oba tryby:** przed pierwszym wywołaniem `tf_generate`, które może otworzyć okno zgody, pokaż userowi zdjęcia, które sam przekazujesz (`refs` i referencje w `setSlot`), oraz model i jakość: z oknem zgody pierwsze wywołanie po „Tak” startuje od razu, a okno pokazuje liczbę obrazów, model z jakością, preset, kwotę i Twarz profilu, bez listy zdjęć.
+   Każde wywołanie `tf_generate` (pierwsze i każde ponowienie) podaje jawnie `provider`, `model` i `quality`, nigdy z Ustawień, a ponowienie dokładnie efektywne wartości z pierwszego planu (pytanie okna zgody i pierwsza odmowa z planem podają `model <dostawca>/<model> (<jakość>)`; wycofany model plan liczy jako następcę, np. `gemini-2.5-flash-image` `standard` jako Nano Banana 2.1 `medium`): bez nich MCP bierze model i jakość z Ustawień w chwili wywołania (gdy Ustawienia ich nie podają: model domyślny presetu albo katalogu, jakość domyślna), a zmiana Ustawień między wywołaniami może dać inny model albo jakość niż zaakceptowane.
+   Zdjęcia do zgody pokazuj jako listę sprawdzoną w bibliotece (id i nazwa, np. z `thumbforge list-refs`), a w `refs` przekazuj ich id albo ścieżki `/references/<kategoria>/<id>.png` (oba CLI i MCP zamieniają je na ścieżkę z biblioteki przed planem), a w `setSlot` wyłącznie ścieżki: plan rozpoznaje przypisanie slotu po ścieżce, więc id w slocie może dać w planie inną kolejność osób niż w płatnym starcie. Nigdy nazwy wyświetlane: nazwę można przenieść na inne zdjęcie, a id się nie zmienia. Bez dostępu do biblioteki (MCP nie ma narzędzia do jej listy) przekazuj tylko id albo ścieżki podane przez usera.
+   `refs` z wejścia to zdjęcia przekazane, nie lista wysyłana do modelu: lokalna reguła presetu (np. ikona w `screen-show` przy zerowej liczbie ikon) wycina zdjęcie (skutek zależy od presetu i przypięć do slotów: odmowa slotu dla zdjęcia przypisanego w `setSlot`, odmowa, gdy bez `profileFace: false` z `refs` nie zostaje żadne zdjęcie, albo plan bez tego zdjęcia), a okno zgody i odmowa nie pokazują listy wynikowej.
+   Podawaj w `refs` tylko zdjęcia, których preset użyje; listę po regułach presetu pokazuje linia `refs:` dry-runu cienkiego klienta (`thumbforge generate` z tymi samymi argumentami, bez `--confirm`).
+   **MCP bez okna zgody:** pierwsze wywołanie zwykle zwraca odmowę z planem:
+   liczbę obrazów, model z jakością, preset, kwotę, pole `profileFace` (stan, przy
+   `dołączona` id, nazwa i ścieżka) oraz wartości do ponowienia `confirmCost`
+   i `confirmProfileFace`.
+   Ponawiaj tylko po odmowie, która niesie plan, kwotę i wartości do ponowienia.
+   Odmowa po „Nie”, odmowa z powodu wyczerpanego budżetu sesji MCP (sprawdzana
+   przed zgodą) i błąd planu nie niosą kwoty ani wartości do ponowienia: to
+   koniec wywołania.
+   Przed zgodą pokaż userowi efektywny model i jakość z pierwszej odmowy z planem (linia `model <dostawca>/<model> (<jakość>)`, nie własne argumenty: wycofany model plan liczy jako następcę), zdjęcia z listy sprawdzonej w bibliotece oraz Twarz profilu albo jej brak i kwotę z odmowy: odmowa nie pokazuje listy zdjęć, a odmowa z nową kwotą także modelu i jakości.
+   Dopiero po jego zgodzie na model, jakość, zdjęcia, twarz i kwotę ponów z tymi samymi argumentami, z `provider`, `model` i `quality` równymi efektywnym wartościom z pierwszego planu, z `confirmCost` równym kwocie i `confirmProfileFace`: id z `profileFace.id` przy `dołączona`, `"none"` przy planie bez twarzy.
+   Gdy odmowa mówi „Zgoda dotyczyła innej Twarzy profilu” (twarz zmieniła się,
+   pojawiła albo zniknęła) albo podaje nową kwotę, niesie nowy plan: pokaż go
+   userowi w całości (model i jakość, które przekazujesz, zdjęcia, twarz albo jej brak i kwotę z odmowy), także gdy kwota się nie
+   zmieniła, i dopiero po jego ponownej zgodzie przekaż `confirmCost`
+   i `confirmProfileFace` z tej odmowy. Nigdy nie ponawiaj automatycznie:
+   ponowienie uruchamia płatną generację. Z oknem zgody odpowiedź „Nie” kończy wywołanie odmową „Brak zgody użytkownika: nic nie wygenerowano.” z polem `profileFace`, bez kwoty do ponowienia: to koniec, nie plan do ponowienia.
+   Pole `profileFace` mają odmowy z planem (także ta po „Nie”) i wynik nowego startu.
+   Wynik nowego startu ma `reused: false` i `profileFace`; sesja odzyskana z aplikacji (`reused: true`) ma `note` zamiast `profileFace`.
+   Powtórka z tym samym `clientRequestId` w tym samym procesie MCP oddaje bez nowego startu dokładnie odpowiedź pierwszego udanego wywołania, z jej polami: po nowym starcie `reused: false` i `profileFace`, po odzyskaniu sesji z aplikacji `reused: true` i `note`.
+   Odmowy bez planu (wyczerpany budżet, błąd planu) pola `profileFace` nie
+   mają. Referencja ze slotu w `setSlot` musi być też w `refs`, inaczej odmowa
+   przed zgodą. Więcej referencji, niż przyjmuje model, to odmowa przed planem
+   (liczona na liście po lokalnej regule presetu, więc zdjęcie wycięte tą regułą
+   odmowy limitu nie daje), a gdy plan pominąłby samą Twarz profilu, odmowa każe ją wyłączyć polem
+   `profileFace: false`.
 6. **Preview grid (ALWAYS, for 2+ images).** After a successful paid run that
    produced **two or more** images, ALWAYS compose a review grid and open it — the
    user expects a single side-by-side preview every time, not just on request.
@@ -263,10 +395,10 @@ provider key; do not inspect or source secret/config files. Full rules:
 | `--glow-color <hex>` | brand glow / rim-light color `#RRGGBB` — tints background, rim light & accents (e.g. teal `#14B8A6`); hex only, non-hex dropped |
 | `--background-style <id>` | background style id from `thumbforge list-styles --type background` (built-in + custom), or a reverse preset's own `defaultBackgroundStyle` from `preset:show` to force the source background for this run; replaces the preset's default background sentence and wins over the profile background |
 | `--expression <id>` | expression brick z `list-expressions`: mina + opcjonalna poza; nadpisuje default presetu; w `--concepts-file` = pole `expression` per koncept |
-| `--set-slot <name=value>` | jawne wiązanie slotu; powtarzaj dla `face_ref` i `guest_face_ref`, aby ustawić lewą/prawą osobę niezależnie od kategorii refa |
-| `--refs <p1,p2>` | comma-separated reference paths (order matters — see below) |
-| `--provider openai\|google` | zwykle pomiń: `--model` wyznacza dostawcę z katalogu, a bez obu flag działa model z Ustawień |
-| `--model <id>` | model z katalogu `inventory` (np. `gemini-nano-banana-2.1`); domyślnie model z Ustawień aplikacji |
+| `--set-slot <name=value>` | jawne wiązanie slotu; powtarzaj dla `face_ref` i `guest_face_ref`, aby ustawić lewą/prawą osobę niezależnie od kategorii refa; referencję w slocie podawaj jako ścieżkę `/references/<kategoria>/<id>.png`, nie id ani nazwę (plan rozpoznaje slot po ścieżce) |
+| `--refs <p1,p2>` | comma-separated reference paths (order matters — see below); podawaj id albo ścieżki z `list-refs`, nie nazwy wyświetlane (nazwę można przenieść na inne zdjęcie) |
+| `--provider openai\|google` | w dry-runie zwykle pomiń: `--model` wyznacza dostawcę z katalogu, a bez obu flag działa model z Ustawień; do wywołania z `--confirm` zawsze dostawca z planu dry-runu |
+| `--model <id>` | model z katalogu `inventory` (np. `gemini-nano-banana-2.1`); domyślnie model z Ustawień aplikacji; do wywołania z `--confirm` zawsze model z planu dry-runu |
 | `--quality <tier>` | jakość z katalogu `inventory`; Sunburst/Flare: low / medium / high / xhigh / max / auto when listed; 2.1: low..max |
 | `--profile <id>` | jawny profil marki; bez flagi thin używa aktywnego profilu aplikacji |
 | `--variants <n>` | images per preset (default 1) |
@@ -284,7 +416,8 @@ provider key; do not inspect or source secret/config files. Full rules:
   so don't interleave other character refs between them and don't pass the guest
   as `character-primary` — either way the model swaps host and guest.
 - **Duo świadomie nadpisuje role.** Gdy user poda strony, przekaż oba refy przez
-  `--set-slot face_ref=<LEWA> --set-slot guest_face_ref=<PRAWA>`. Sloty, nie
+  `--refs <LEWA>,<PRAWA>` i `--set-slot face_ref=<LEWA> --set-slot guest_face_ref=<PRAWA>`, gdzie
+  `<LEWA>` i `<PRAWA>` to ścieżki `/references/<kategoria>/<id>.png` (w slocie nie id ani nazwa). Sloty, nie
   etykiety primary/secondary, wyznaczają wtedy `refPaths[0]` i `refPaths[1]`;
   nie zmieniaj kolejności presetowych slotów ani globalnej listy `--refs`.
 - **Visual ref choice.** `list-refs` is discovery, not eyesight. Run
@@ -326,6 +459,3 @@ kontraktem po manifeście `package.json` z `name === "thumbforge"` w cwd.
 
 Które komendy ma cienki klient, a które są repo/dev-only, mówi [sekcja routera](../thumbforge/SKILL.md#cienki-klient-tester-i-tryb-dev).
 Modele sprawdzaj przez `thumbforge inventory` zamiast repo/dev-only `list-models`.
-Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`
-są **repo/dev-only** (`pnpm cli <komenda>`) - cienki klient zwraca fail-fast
-„dostępne tylko w trybie repo (dev)".

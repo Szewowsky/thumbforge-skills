@@ -90,9 +90,14 @@ do not inspect or source secret/config files. Full rules:
    the new version records it and the session remains unchanged.
    **Model edycji:** bez `--model` edycja idzie zapisanym celem obrazu (model
    i jakość źródła; wycofane ID przechodzą na następcę). Override tylko na prośbę
-   usera i tylko na cel, który przyjmie dry-run: model obrazu źródłowego albo
-   Sunburst lub Flare (2.5 albo 2.6). Obraz z `gemini-nano-banana-2.1` edytujesz tym modelem,
+   usera i tylko na cel, który przyjmie dry-run: model obrazu źródłowego albo jego
+   następca, Sunburst lub Flare (2.5 albo 2.6), albo Nano Banana 3 (`gemini-nano-banana-3`,
+   jakość `low`..`xhigh`). Obraz z `gemini-nano-banana-2.1` edytujesz tym modelem,
    z jakością z jego drabinki `low`..`max`; obrazu z OpenAI nie przełączysz na 2.1.
+   `gemini-nano-banana-2.1` i Nano Banana Pro (`gemini-3-pro-image`, `1k-2k` albo
+   `4k`) nie są celami zastępczymi: przyjmą obraz z tego samego modelu albo
+   z wycofanego ID, którego są następcą (obraz z `gemini-3-pro-image-preview`
+   przyjmie `gemini-3-pro-image`).
    **Slug odcinka:** przed dry-runem zaproponuj 2-4 słowa z roboczego tytułu odcinka
    (ASCII, małe litery, myślniki, max 30 znaków, np. `codex-sdk`) i pokaż slug
    w podsumowaniu dry-runu przed płatnym wywołaniem, żeby user mógł go zmienić
@@ -143,6 +148,3 @@ manifeście `package.json` z `name === "thumbforge"` w cwd.
 
 Które komendy ma cienki klient, a które są repo/dev-only, mówi [sekcja routera](../thumbforge/SKILL.md#cienki-klient-tester-i-tryb-dev).
 Modele sprawdzaj przez `thumbforge inventory` zamiast repo/dev-only `list-models`.
-Komendy `retry`, `eval`, `list-models`, `list-sessions`, `config-set`, `refs:contact-sheet`, `refs:rethumb`, `refs:audit`, `preset:preview`, `preset:slots`, `preset:delete`, `generations:rethumb`, `sessions:prune-stale`
-są **repo/dev-only** (`pnpm cli <komenda>`) - cienki klient zwraca fail-fast
-„dostępne tylko w trybie repo (dev)".

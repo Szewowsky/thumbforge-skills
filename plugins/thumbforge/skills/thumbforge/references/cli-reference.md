@@ -17,7 +17,7 @@ their flags come from `pnpm cli <command> --help`, because the thin client answe
 | `list-styles` | no | no | text / background / recipe styles (built-in + custom) | `--help` (`--type text\|background\|recipe`) |
 | `list-expressions` | no | no | built-in + custom expression bricks and preset defaults | `--help` |
 | `list-refs` | no | no | reference images on disk | `--help` (`--category`) |
-| `inventory` | no | no | one-shot overview: presets + styles + models + refs | `--help` |
+| `inventory` | no | no | one-shot overview: presets + styles + expressions + models + refs | `--help` |
 | `spend` | no | no | spend breakdown by provider, model and operation | `--help` (`--since`) |
 | `doctor <sessionId>` | no | no | diagnose provider attempts, durations, ref formats and failed spend | `--help` |
 | `profile:list` | no | no | list channel and series profiles | `--help` |
@@ -30,13 +30,14 @@ their flags come from `pnpm cli <command> --help`, because the thin client answe
 | `list-sessions` | no | no | repo/dev-only past generation sessions (thin client: Historia w aplikacji) | `--help` |
 | `sessions:prune-stale` | no | no | repo/dev-only: mark stale pending sessions as failed (dry-run until `--confirm`) | `--help` (`--older-than-minutes`, `--confirm`) |
 | `cost-estimate` | no | no | estimate batch cost (no provider call; cost is preset-independent) | `--help` (`--count`, `--model`, `--quality`, `--provider`) |
-| `generate` | **yes** | thin: yes; dev: opt (export) | generate thumbnails (single or batch) | `--help` (`--visible-text`, `--title`, `--text-style`, `--text-color`, `--glow-color`, `--background-style`, `--expression`, `--concepts-file`, `--out-name`) |
+| `generate` | **yes** | thin: yes; dev: opt (export) | generate thumbnails (single or batch) | `--help` (`--visible-text`, `--title`, `--text-style`, `--text-color`, `--glow-color`, `--background-style`, `--expression`, `--concepts-file`, `--out-name`, `--no-profile-face`, `--confirm-profile-face <id, none albo lista>`) |
 | `grid` | no | yes (`--out`) | session grid or Grid Runu | `--help` (`<sessionId>` / `--batch`, `--out-name`) |
 | `preview <sessionId>` | no | yes (`--out`) | YouTube feed mockup PNG of a session image with a title (no model call) | `--help` (`--title`, `--channel`, `--duration`, `--theme dark\|light`, `--image`, `--avatar <file\|url>`) |
 | `resume <sessionId>` | no | yes | thin: dokończ pobieranie sesji po timeoucie klienta | `--help` (`--out-name`) |
 | `retry-image` | **yes** | yes (real run) | thin: ponów jeden nieudany wariant sesji | `--help` (`--session`, `--index`, `--out-name`) |
 | `cancel <sessionId>` | no | no | stop further provider calls for an active generation | `--help` |
 | `fetch-media <mediaPath>` | no | yes (file) | thin: pobierz jeden plik `/api/media` | `--help` (`--no-overwrite`) |
+| `mcp` | no (płatne narzędzia za zgodą) | no | thin: lokalny serwer MCP po stdio (9 narzędzi, skille jako prompts); `mcp install --print claude\|codex\|gemini` drukuje komendę podłączenia i niczego nie zapisuje | `--help` (`--read-only`; install: `--print`, `--allow-paid`, `--name`, `--command`) |
 | `reverse` | **yes** | no | analyze a competitor thumbnail → preset | `--help` (`--url`/`--file`, `--context`, `--apply`) |
 | `reverse:contract` | no | no | print the analysis contract for a conversation model | `--context` |
 | `reverse:import <file>` | no | no | validate a JSON analysis and save selected parts (preset / background / text / expression) | `--help` (`--save-preset [name]`, `--hidden`, `--save-background`, `--save-text`, `--save-expression [name]`) |
@@ -84,7 +85,11 @@ Notes:
   shows the client model catalog. Inventory alone does not prove
   account access or edit support in an older app. The edit dry-run is the live capability check and
   refuses an older app before a positive plan or POST. Documentation recommendation: Sunburst for
-  precise edits, Flare for fast daily iterations.
+  precise edits, Flare for fast daily iterations. An override model is the source image's model
+  or its successor, Sunburst or Flare (2.5 or 2.6), or Nano Banana 3 (`gemini-nano-banana-3`,
+  `low`..`xhigh`). `gemini-nano-banana-2.1` and Nano Banana Pro (`gemini-3-pro-image`, `1k-2k`
+  or `4k`) are not alternate targets: they accept an image from that same model or from a retired
+  ID they succeed (an image from `gemini-3-pro-image-preview` accepts `gemini-3-pro-image`).
 - `--out` is **optional** for `generate` only in the verified **dev CLI** (export policy, ADR
   0005): omit it and the images still land in `public/generations`; pass it to
   ALSO copy the finals there. In **thin-client mode** (installed launcher → running
@@ -153,8 +158,8 @@ Notes:
   `generate` calls. Per concept: `preset`/`visibleText`/`textStyle`/`textColor`/
   `glowColor`/`refs`/`slotValues`/`quantity`; `provider`/`model`/`quality`/
   `topic` may be per concept; the top-level `--topic` remains a fallback.
-- **Discovery:** before proposing, list the dimension you're about to pick — or run
-  `inventory` for all of them at once. See `discovery-contract.md`.
+- **Discovery:** before proposing, list the dimension you're about to pick, or run
+  `inventory` for presets, styles, expressions, models and refs at once. See `discovery-contract.md`.
 - **Expressions (mina/poza):** `list-expressions` shows built-in and custom ids,
   labels, pose markers and preset defaults. `generate --expression <id>` overrides the
   preset's default expression for one run (per-concept `expression` in a
