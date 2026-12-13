@@ -25,10 +25,12 @@ This skill never calls the app analyzer. Its explicit paid counterpart is
 Run `thumbforge --help` (free). If it fails: „Uruchom aplikację Thumbforge; CLI instaluje się samo, a w razie potrzeby użyj tray → Zainstaluj CLI.”
 Then follow the shared [Bootstrap thin-first contract](../thumbforge/SKILL.md#step-0--bootstrap-thin-first); do not inspect repo files or guess a machine path before the handshake.
 
-Triple lock for the real run: env `THUMBFORGE_ALLOW_PAID_CALLS=1` (inline, never
-`export`) + `--confirm` + dry-run-first. Consent is per-call. The running app owns
-the configured analyzer keys; do not inspect or source secret/config files. Full
-rules: `../thumbforge/references/paid-call-protocol.md`.
+`reverse:contract` and `reverse:import` are free: no app model call, so they
+do not take the triple lock. The lock applies only when a later step generates
+a thumbnail through `tf-generate`: env `THUMBFORGE_ALLOW_PAID_CALLS=1` (inline,
+never `export`) + `--confirm` + dry-run-first. Consent is per-call. Do not
+inspect or source secret/config files. Full rules:
+`../thumbforge/references/paid-call-protocol.md`.
 
 ## Workflow
 
