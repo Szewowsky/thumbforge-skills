@@ -107,7 +107,7 @@ sam wybrałeś w `refs` i `setSlot`, Twarz profilu albo jej brak i kwotę), tak�
 `confirmCost` i `confirmProfileFace` z odmowy (id twarzy albo `"none"`); nie ponawiaj automatycznie, bo ponowienie uruchamia
 płatną generację. Odmowa po „Nie” w oknie zgody to koniec, nie plan do ponowienia.
 
-For optional GPT Image 2.5 or 2.6 Sunburst or Flare, use the registry id and one of
+For GPT Image 2.5 or 2.6 Sunburst or Flare, use the registry id and one of
 `low|medium|high|xhigh|max|auto` only when `inventory` lists that model. `auto`
 is an orientational max-output estimate, not a guaranteed cost ceiling. Preserve
 a model/quality already chosen by the user in the dry-run. Bez `--model` cienki klient

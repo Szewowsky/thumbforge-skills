@@ -32,9 +32,9 @@ Run `thumbforge --help` (free). If it fails: „Uruchom aplikację Thumbforge; C
    thumbforge inventory
    ```
 2. Dry-run the selected source and show the analyzer model, estimate and key
-   availability. Default model for this workflow is `gpt-5.6-terra`.
+   availability. Default model for this workflow is `gpt-6.1-terra`.
    ```bash
-   thumbforge reverse --url "<url>" --context "<topic>" --model gpt-5.6-terra
+   thumbforge reverse --url "<url>" --context "<topic>" --model gpt-6.1-terra
    ```
 3. State separately that this is the app analyzer cost; conversation tokens and
    a later image generation are separate costs. Do not call the model yet.

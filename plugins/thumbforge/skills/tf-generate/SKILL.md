@@ -158,10 +158,13 @@ provider key; do not inspect or source secret/config files. Full rules:
    `gpt-image-2.6-sunburst`, and `gpt-image-2.6-flare` are explicit choices
    with `low`, `medium`, `high`, `xhigh`, `max`, and `auto`. An older app may
    not support 2.6, and a beta54 app may not list Flare. Do not promise or pass
-   an unsupported model; confirm support with a dry-run.
+   an unsupported model; confirm support with a dry-run. When Settings hold no saved
+   model and a custom preset names none, the OpenAI default is `gpt-image-2.6-sunburst`;
+   a model saved in Settings still wins, and an older app may default to 2.5, so the
+   dry-run is binding.
    **Quality gate:** jeśli user podał już model i jakość, zachowaj je bez ponownego
    pytania. W innym przypadku zanim wycenisz albo zbudujesz dry-run, zapytaj o jakość zgodną
-   z katalogiem wybranego modelu. Dla GPT Image 2.5 dostępne są `low`, `medium`,
+   z katalogiem wybranego modelu. Dla GPT Image 2.5 i 2.6 dostępne są `low`, `medium`,
    `high`, `xhigh`, `max`, `auto`; `auto` ma wyłącznie orientacyjny max-output
    estimate i nie jest gwarantowanym limitem. Rekomenduj jawny `--quality`;
    CLI nie wybiera jakości po cichu.

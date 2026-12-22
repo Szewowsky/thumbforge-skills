@@ -15,9 +15,11 @@ allowed-tools: Bash, Read
 Instruction-only correction of an existing image. In product terms this is the
 thumbforge edit flow. On the packaged app it runs through `thumbforge edit`
 (thin client → running app → new version in app userData); in repo/dev,
-the local launcher reaches the same edit command. Tylko jawne `/tf-edit` usera
-uruchamia ten flow; agent z własnej inicjatywy regeneruje obraz ze świeżym
-promptem przepisanym według feedbacku. Po wywołaniu usera flow jest zawsze:
+the local launcher reaches the same edit command. Ten flow uruchamia
+wyłącznie user jawnym `/tf-edit`. Gdy user chce zachować wybraną wersję
+i poprawić jeden detal, agent może zaproponować `/tf-edit`; pozostałe poprawki
+to domyślnie świeża regeneracja z promptem przepisanym według feedbacku. Po
+wywołaniu usera flow jest zawsze:
 resolve target → craft identity-safe instruction →
 dry-run with cost → get consent → paid edit → inspect result → optionally
 iterate or set final in the UI.
@@ -70,9 +72,14 @@ do not inspect or source secret/config files. Full rules:
    - preserve facial identity exactly from the attached face ref / FACE_LOCK;
    - preserve existing composition and do not swap subjects;
    - keep all text inside the central 85% safe-zone with enough edge padding;
-   - do not crop headline letters or cover the timestamp corner.
+   - do not crop headline letters or cover the timestamp corner;
+   - for a gesture, a hand or a held object, say whose hand it is (left or right
+     from the person's own perspective), where in the frame the shoulder comes out,
+     which way the forearm runs and what the fingers touch; if the elbow is out of
+     frame, name where the forearm crosses the frame edge. From a helper photo take
+     only the grip, never the viewpoint of a person standing behind the camera.
    Read `references/gotchas.md` when the edit involves text,
-   cropping, faces, or the timestamp corner.
+   cropping, faces, gestures, hands, or the timestamp corner.
 4. **Dry-run (free).** Run without `--confirm` and show the plan + cost:
    ```bash
    thumbforge edit \
@@ -123,10 +130,18 @@ do not inspect or source secret/config files. Full rules:
      --out "$HOME/Downloads/<slug>" --out-name <slug> \
      --confirm
    ```
-6. **Verify and deliver.** Open the output/session in the UI. If the result
-   preserves identity/text and is the desired version, tell the user the session,
-   image/version, and next action. If not, explain the failure mode and dry-run a
-   revised instruction before asking for another paid consent.
+6. **Verify and deliver.** Open the output/session in the UI and judge in this order:
+   - the full frame next to the original: trace shoulder -> elbow -> wrist -> grip,
+     then check the face and the logos;
+   - fingers in close-up;
+   - whether the gesture and the headline read at `320 × 180 px`.
+
+   Skip checks for things the image does not have (a person, a gesture, a headline).
+   If the result preserves identity/text and is the desired version, tell the user
+   the session, image/version, and next action. If the hand looks like someone
+   else's or an important element is gone, show the problem and keep the base version.
+   For any failure explain the failure mode and dry-run a revised instruction;
+   another paid attempt needs its own separate consent.
 
 ## Load-bearing rules
 

@@ -223,7 +223,7 @@ THUMBFORGE_ALLOW_PAID_CALLS=1 thumbforge analyze-transcript \
 
 - **Long transcripts are fragile through `--text`** (shell argv: escaping + length).
   Condense before passing — which is exactly why in-context analysis is the default.
-- Default extractor is `gemini-2.5-flash` (free-tier — may `429`; pass `--model`).
+- Default extractor is `gemini-3.5-flash-lite` (free-tier — may `429`; pass `--model`).
 - This infers slots only; the image is still a separate `generate` run.
 
 ## Load-bearing rules
@@ -248,7 +248,7 @@ THUMBFORGE_ALLOW_PAID_CALLS=1 thumbforge analyze-transcript \
 |---|---|
 | `--text <scenario>` | the scenario/transcript text (the only input channel) |
 | `--preset <id>` | preset whose slots to infer — **required** |
-| `--model <id>` | extractor model (default `gemini-2.5-flash`) |
+| `--model <id>` | extractor model (default `gemini-3.5-flash-lite`) |
 | `--confirm` | spend money (also needs the env) |
 
 `analyze-transcript` has no `--out` and no file/stdin input — only `--text`.

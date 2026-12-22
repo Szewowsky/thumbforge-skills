@@ -11,10 +11,10 @@ in that set.
 
 ## `429` / quota exceeded (Google free-tier)
 
-The Google API key is on the free tier (~20 requests/min). `gemini-2.5-flash`
+A Google API key on the free tier has a low per-minute limit. `gemini-3.5-flash-lite`
 (used as the default `analyze-transcript` extractor, and selectable for
-`reverse`) hits this wall under load. Fixes:
-- For `reverse`, use the default `claude-opus-4-8-thinking` (Anthropic — no
+`reverse`) may hit it under load. Fixes:
+- For `reverse`, use the default `claude-opus-5-6` (Anthropic — no
   free-tier wall).
 - For `analyze-transcript`, retry after a minute, or pass `--model` to a
   non-free-tier model.
