@@ -170,6 +170,9 @@ section `Zdecydowałem za ciebie:` listing every decision you took over.
    `auto`; `auto` opisuj jako orientacyjny max outputu bez gwarancji. Starsza
    aplikacja może nie obsługiwać Flare lub 2.6. Nie obiecuj ani nie przekazuj
    nieobsługiwanego modelu; potwierdź obsługę dry-runem przed płatnym wywołaniem.
+   Gdy Ustawienia nie mają zapisanego modelu, a custom preset swojego, domyślny model
+   OpenAI to `gpt-image-2.6-sunburst`; model zapisany w Ustawieniach dalej wygrywa,
+   a starsza aplikacja może mieć domyślnie 2.5, więc wiąże dry-run.
 4. **Compose the Swobodny prompt.** `--custom-prompt`
    bypasses the preset resolver, so any normally injected safety must be present
    manually:
@@ -238,8 +241,10 @@ section `Zdecydowałem za ciebie:` listing every decision you took over.
    piksel w piksel. Zwycięzców nie dotykaj. Dla każdego wskazanego konceptu
    przepisz pełny prompt według feedbacku i regeneruj tylko ten koncept, przez
    nowy dry-run i zgodę z kroków 5-6. To domyślna ścieżka poprawek: nie sugeruj
-   ani nie uruchamiaj edycji regionów lub instruction-edit z własnej inicjatywy.
-   Edycja istniejącego obrazu zaczyna się tylko od jawnego `/tf-edit` usera.
+   ani nie uruchamiaj edycji regionów z własnej inicjatywy. Gdy user chce zachować
+   wybraną wersję i poprawić jeden detal, możesz zaproponować `/tf-edit` (np.
+   „Zachowajmy A, możemy użyć /tf-edit i poprawić sam gest”). Edycję uruchamia dalej
+   wyłącznie user jawnym `/tf-edit`, z wyceną z dry-runu i zgodą.
 
    Przed każdym zapisem lekcji ponownie uruchom
    `thumbforge lesson:list <carrier> --profile <aktywny>`. Duplikat pomiń, a
@@ -273,14 +278,15 @@ Use Swobodny prompt only when no preset captures the idea.
   generate with an empty preset id ("Podaj --preset"). The carrier's prompt is overridden by
   `--custom-prompt`; choose it by subject count (single-subject archetype, or `collab-duo` for
   two).
-- Jakość jest świadomym wyborem z katalogu modelu. Dla Image 2.5 `auto` jest
+- Jakość jest świadomym wyborem z katalogu modelu. Dla Image 2.5 i 2.6 `auto` jest
   orientacyjnym max outputu bez gwarantowanego pułapu; jeśli user podał model i
   jakość, zachowaj je bez ponownego pytania. CLI bez `--quality` nie wybiera po cichu.
 - Grupuj do 4 konceptów lub wariantów w jednym batchu/sesji/gridzie zamiast
   powtarzać pojedyncze płatne runy. Większy zestaw dziel zgodnie z bramkami z
   kroku Diverge.
-- Routing poprawek prowadzi do świeżej regeneracji z przepisanym promptem;
-  `/tf-edit` pozostaje wyłącznie flow wywoływanym jawnie przez usera.
+- Routing poprawek prowadzi domyślnie do świeżej regeneracji z przepisanym promptem.
+  Gdy user chce zachować wybraną wersję i poprawić jeden detal, możesz zaproponować
+  `/tf-edit`; uruchamia go dalej wyłącznie user jawnym wywołaniem, po wycenie i zgodzie.
 - Do not copy an exact competitor thumbnail. If the user wants to adapt a source
   thumbnail, route to **/tf-reverse** first; use this only for original concepts.
 - No extra machinery here: this skill is prose plus the shared guardrail docs.

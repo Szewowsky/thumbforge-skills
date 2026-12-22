@@ -92,9 +92,11 @@ Image models and quality tiers come from `thumbforge inventory`, which shows the
 client model catalog. Inventory is not proof of account access or support in an
 older app. OpenAI `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`,
 `gpt-image-2.6-sunburst`, and `gpt-image-2.6-flare` use `low`, `medium`,
-`high`, `xhigh`, `max`, and `auto` when the target accepts them. Version 2.6
-is an explicit choice and does not change the default model; `auto`
+`high`, `xhigh`, `max`, and `auto` when the target accepts them; `auto`
 is an orientational max-output estimate, not a guaranteed cost ceiling.
+When Settings hold no saved model and a custom preset names none, the OpenAI
+default is `gpt-image-2.6-sunburst`; a model saved in Settings still wins, and
+an older app may default to 2.5, so the dry-run is binding.
 
 **Model i jakość:** domyślnie model z Ustawień aplikacji. Bez `--model`
 i `--provider` cienki klient bierze go z Ustawień, a dry-run drukuje
